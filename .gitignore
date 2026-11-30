@@ -1,4 +1,12 @@
+# Variables de entorno
+.env
+.env.*
+
+# Credenciales
+secrets.toml
 .streamlit/secrets.toml
+
+# Python
+venv/
 __pycache__/
 *.pyc
-/venv/
