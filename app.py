@@ -14,8 +14,9 @@ st.set_page_config(page_title="Sistema Predictivo de Riesgo", page_icon="⚡")
 # --- 2. Configuración de la API Key de Groq ---
 try:
     api_key = st.secrets["GROQ_API_KEY"]
-except Exception:
-    api_key = st.secrets["No se encontro la clave de API de Groq. Asegúrate de configurarla en secrets.toml."]
+except KeyError:
+    st.error("No se encontró GROQ_API_KEY. Configúrala en los Secrets de Streamlit.")
+    st.stop()
 
 client = Groq(api_key=api_key)
 
@@ -104,3 +105,37 @@ Redacta un dictamen breve en Markdown:
         except Exception as e:
             st.error(f"❌ Error al consultar Groq API: {e}")
 
+
+# --- 6. Asesoría Automatizada con Groq API ---
+st.subheader("🤖 Plan de Tutoría Automatizado (Groq API)")
+
+with st.spinner("Generando plan pedagógico con Groq..."):
+
+    prompt_sistema = "Eres un Tutor Académico universitario experto y motivador."
+
+    prompt_usuario = f"""Un modelo predictivo de Machine Learning evaluó a un estudiante:
+- Asistencia: {asistencia}%
+- Promedio: {promedio}
+- Horas de estudio semanales: {horas_estudio} hrs
+- Diagnóstico del Modelo: {estado_texto}
+
+Redacta un dictamen breve en Markdown:
+1. **Análisis de Indicadores:** Explica qué variables influyeron en el diagnóstico.
+2. **Plan de Acción (3 pasos):** Genera 3 acciones concretas y aplicables."""
+
+    try:
+        completion = client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=[
+                {"role": "system", "content": prompt_sistema},
+                {"role": "user", "content": prompt_usuario}
+            ],
+            temperature=0.7,
+            max_tokens=1024
+        )
+
+        st.caption("⚡ Modelo utilizado: openai/gpt-oss-120b")
+        st.markdown(completion.choices[0].message.content)
+
+    except Exception as e:
+        st.error(f"❌ Error al consultar Groq API: {e}")
