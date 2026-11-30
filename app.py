@@ -15,7 +15,7 @@ st.set_page_config(page_title="Sistema Predictivo de Riesgo", page_icon="⚡")
 try:
     api_key = st.secrets["GROQ_API_KEY"]
 except Exception:
-    api_key = "REDACTED_GROQ_API_KEY"
+    api_key = st.secrets["No se encontro la clave de API de Groq. Asegúrate de configurarla en secrets.toml."]
 
 client = Groq(api_key=api_key)
 
